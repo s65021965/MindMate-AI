@@ -1,0 +1,482 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>MindMate AI - Student Mental Wellness Tracker</title>
+  <!-- SEO Meta Tags -->
+  <meta name="description" content="An AI-powered mental wellness tracker designed for competitive exam aspirants (JEE, NEET, CAT, UPSC, CUET) using Gemini AI. Monitor stress, prevent burnout, and receive study recommendations.">
+  <meta name="keywords" content="Mental Wellness, Student Tracker, Gemini AI, JEE, NEET, UPSC, Burnout Risk, Stress Tracker, Academic Anxiety">
+  <meta name="author" content="MindMate AI Team">
+  
+  <!-- Google Fonts -->
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700&family=Space+Grotesk:wght@500;700&display=swap" rel="stylesheet">
+  
+  <!-- CSS Stylesheet -->
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+  <!-- Decorative Glow Background Blobs -->
+  <div class="glow-bg-blob blob-1" aria-hidden="true"></div>
+  <div class="glow-bg-blob blob-2" aria-hidden="true"></div>
+  <div class="glow-bg-blob blob-3" aria-hidden="true"></div>
+
+  <!-- App Header -->
+  <header class="app-header glass">
+    <div class="header-logo">
+      <div class="logo-icon-wrapper">
+        <i data-lucide="brain" class="logo-icon"></i>
+      </div>
+      <div class="logo-text-group">
+        <h1 class="logo-title">MindMate AI</h1>
+        <span class="logo-subtitle">Aspirant Wellness Hub</span>
+      </div>
+    </div>
+    
+    <div class="header-actions">
+      <!-- Engine Status Indicator -->
+      <button class="status-badge fallback" id="engineStatusBtn" aria-label="Gemini API engine status. Click to configure key.">
+        <span class="status-dot"></span>
+        <span class="status-text" id="statusLabel">Rule-Based Mode</span>
+      </button>
+
+      <button class="btn btn-secondary btn-icon" id="settingsBtn" aria-label="Open Gemini API Settings">
+        <i data-lucide="key-round"></i>
+        <span>API Key</span>
+      </button>
+      
+      <button class="btn btn-primary btn-icon" id="exportReportBtn" aria-label="Export mental wellness PDF report" disabled>
+        <i data-lucide="download"></i>
+        <span>Export PDF</span>
+      </button>
+    </div>
+  </header>
+
+  <!-- Main Container -->
+  <main class="app-main-grid">
+    
+    <!-- Left Column: Input Form -->
+    <section class="grid-col-input">
+      <div class="glass card input-card">
+        <div class="card-header">
+          <i data-lucide="edit-3" class="card-title-icon text-indigo"></i>
+          <h2 class="card-title">Daily Wellness Log</h2>
+        </div>
+        <p class="card-subtitle">Log your mood, hours, and feelings. AI will analyze your state instantly.</p>
+        
+        <form id="wellnessForm" class="wellness-form" novalidate>
+          <!-- Name & Exam -->
+          <div class="form-row">
+            <div class="form-group flex-1">
+              <label for="studentName" class="form-label">First Name</label>
+              <input type="text" id="studentName" class="form-input" placeholder="e.g. Priyan" required aria-required="true">
+              <div class="error-msg" id="nameError">Name is required.</div>
+            </div>
+            
+            <div class="form-group flex-1">
+              <label for="targetExam" class="form-label">Target Exam</label>
+              <select id="targetExam" class="form-input select-input" required aria-required="true">
+                <option value="" disabled selected>Select your exam</option>
+                <option value="JEE">JEE (Engineering)</option>
+                <option value="NEET">NEET (Medical)</option>
+                <option value="UPSC">UPSC (Civil Services)</option>
+                <option value="CAT">CAT (Management)</option>
+                <option value="CUET">CUET (University)</option>
+                <option value="Other">Other Competitive Exam</option>
+              </select>
+              <div class="error-msg" id="examError">Please select an exam.</div>
+            </div>
+          </div>
+
+          <!-- Daily Mood Grid Selector -->
+          <div class="form-group">
+            <label class="form-label">How do you feel today?</label>
+            <div class="mood-selector" role="radiogroup" aria-label="Daily mood selection" required>
+              <button type="button" class="mood-btn" data-mood="1" aria-checked="false" role="radio" aria-label="Very Bad/Stressed">
+                <span class="mood-emoji">😢</span>
+                <span class="mood-label">Low</span>
+              </button>
+              <button type="button" class="mood-btn" data-mood="2" aria-checked="false" role="radio" aria-label="Down/Anxious">
+                <span class="mood-emoji">😕</span>
+                <span class="mood-label">Anxious</span>
+              </button>
+              <button type="button" class="mood-btn" data-mood="3" aria-checked="false" role="radio" aria-label="Neutral/Tired">
+                <span class="mood-emoji">😐</span>
+                <span class="mood-label">Tired</span>
+              </button>
+              <button type="button" class="mood-btn" data-mood="4" aria-checked="false" role="radio" aria-label="Good/Focused">
+                <span class="mood-emoji">🙂</span>
+                <span class="mood-label">Focused</span>
+              </button>
+              <button type="button" class="mood-btn" data-mood="5" aria-checked="false" role="radio" aria-label="Excellent/Motivated">
+                <span class="mood-emoji">😄</span>
+                <span class="mood-label">Energized</span>
+              </button>
+            </div>
+            <input type="hidden" id="selectedMood" required value="">
+            <div class="error-msg" id="moodError">Please select a mood option.</div>
+          </div>
+
+          <!-- Stress & Energy Sliders -->
+          <div class="form-row">
+            <div class="form-group flex-1">
+              <div class="slider-header">
+                <label for="stressLevel" class="form-label">Stress Level</label>
+                <span class="slider-val badge bg-red-dim text-red" id="stressVal">5/10</span>
+              </div>
+              <input type="range" id="stressLevel" min="1" max="10" value="5" class="form-slider slider-stress" aria-valuemin="1" aria-valuemax="10" aria-valuenow="5">
+              <div class="slider-labels">
+                <span>Relaxed</span>
+                <span>Burned Out</span>
+              </div>
+            </div>
+
+            <div class="form-group flex-1">
+              <div class="slider-header">
+                <label for="energyLevel" class="form-label">Energy Level</label>
+                <span class="slider-val badge bg-green-dim text-green" id="energyVal">5/10</span>
+              </div>
+              <input type="range" id="energyLevel" min="1" max="10" value="5" class="form-slider slider-energy" aria-valuemin="1" aria-valuemax="10" aria-valuenow="5">
+              <div class="slider-labels">
+                <span>Exhausted</span>
+                <span>Peak Alert</span>
+              </div>
+            </div>
+          </div>
+
+          <!-- Study & Sleep Hours Counters -->
+          <div class="form-row">
+            <div class="form-group flex-1">
+              <label for="studyHours" class="form-label">Study Time (Hours)</label>
+              <div class="counter-input">
+                <button type="button" class="counter-btn dec" data-target="studyHours" aria-label="Decrease Study Hours">-</button>
+                <input type="number" id="studyHours" class="form-input text-center" min="0" max="24" value="8" required aria-required="true">
+                <button type="button" class="counter-btn inc" data-target="studyHours" aria-label="Increase Study Hours">+</button>
+              </div>
+              <div class="error-msg" id="studyError">Invalid study hours (0-24).</div>
+            </div>
+
+            <div class="form-group flex-1">
+              <label for="sleepHours" class="form-label">Sleep Time (Hours)</label>
+              <div class="counter-input">
+                <button type="button" class="counter-btn dec" data-target="sleepHours" aria-label="Decrease Sleep Hours">-</button>
+                <input type="number" id="sleepHours" class="form-input text-center" min="0" max="24" value="7" required aria-required="true">
+                <button type="button" class="counter-btn inc" data-target="sleepHours" aria-label="Increase Sleep Hours">+</button>
+              </div>
+              <div class="error-msg" id="sleepError">Invalid sleep hours (0-24).</div>
+            </div>
+          </div>
+
+          <!-- Free-form Journal -->
+          <div class="form-group">
+            <div class="journal-header">
+              <label for="journalEntry" class="form-label">Open-ended Journal Entry</label>
+              <span class="char-count" id="charCountLabel">0 / 1000 characters</span>
+            </div>
+            <textarea id="journalEntry" class="form-textarea" placeholder="How was your prep today? What's worrying you? Mention specific topics, fears, exam patterns, or motivations..." required aria-required="true" maxlength="1000"></textarea>
+            <div class="journal-prompts">
+              <span class="prompt-tag" onclick="insertPrompt('Today I felt overwhelmed by Mock Tests because...')">Mock Test Panic</span>
+              <span class="prompt-tag" onclick="insertPrompt('I completed my syllabus target for today, which made me feel...')">Goal Completed</span>
+              <span class="prompt-tag" onclick="insertPrompt('I am losing concentration in physics/math because...')">Anxious Study block</span>
+            </div>
+            <div class="error-msg" id="journalError">Please write a journal entry (minimum 20 characters).</div>
+          </div>
+
+          <button type="submit" class="btn btn-primary btn-block btn-large font-bold" id="submitBtn">
+            <span class="btn-text">Analyze with Gemini AI</span>
+            <div class="btn-loader hidden" aria-hidden="true">
+              <div class="spinner"></div>
+            </div>
+          </button>
+        </form>
+      </div>
+    </section>
+
+    <!-- Right Column: Results Dashboard -->
+    <section class="grid-col-dashboard">
+      <!-- Dashboard Empty State -->
+      <div class="glass card dashboard-card empty-state" id="dashboardEmptyState">
+        <div class="empty-state-visual">
+          <div class="floating-brain">
+            <i data-lucide="brain-circuit" class="brain-circuit-icon animate-pulse"></i>
+          </div>
+        </div>
+        <h2 class="empty-state-title">Your AI Wellness Space</h2>
+        <p class="empty-state-desc">Fill out your daily wellness metrics and log a quick journal entry. MindMate's Gemini AI engine will parse your inputs to show stress diagnostics, burnout forecasts, dynamic custom breathing cycles, and study plans.</p>
+        
+        <div class="empty-state-tips">
+          <div class="tip-item">
+            <i data-lucide="shield-check" class="text-teal"></i>
+            <span>100% Private local processing</span>
+          </div>
+          <div class="tip-item">
+            <i data-lucide="activity" class="text-indigo"></i>
+            <span>Track habits with automated charts</span>
+          </div>
+        </div>
+      </div>
+
+      <!-- Dashboard Loading State -->
+      <div class="glass card dashboard-card hidden" id="dashboardLoadingState">
+        <div class="skeleton-loader-container">
+          <div class="skeleton-header">
+            <div class="skeleton-avatar skeleton-anim"></div>
+            <div class="skeleton-text-group">
+              <div class="skeleton-title skeleton-anim"></div>
+              <div class="skeleton-subtitle skeleton-anim"></div>
+            </div>
+          </div>
+          <div class="skeleton-body">
+            <div class="skeleton-card skeleton-anim"></div>
+            <div class="skeleton-row">
+              <div class="skeleton-half-card skeleton-anim"></div>
+              <div class="skeleton-half-card skeleton-anim"></div>
+            </div>
+            <div class="skeleton-card skeleton-anim" style="height: 140px;"></div>
+          </div>
+          <p class="loading-message text-center animate-pulse">Gemini AI is examining emotional patterns & stress triggers...</p>
+        </div>
+      </div>
+
+      <!-- Dashboard Analytics Results (Hidden by default) -->
+      <div class="dashboard-results-container hidden" id="dashboardResults">
+        
+        <!-- Header Summary Card -->
+        <div class="glass card summary-card">
+          <div class="summary-header">
+            <div class="student-profile-info">
+              <div class="profile-avatar" id="avatarName">P</div>
+              <div>
+                <h3 class="student-display-name" id="displayStudentName">Priyan</h3>
+                <span class="student-display-exam badge bg-indigo-dim text-indigo" id="displayStudentExam">JEE Aspirant</span>
+              </div>
+            </div>
+            
+            <div class="date-badge" id="displayLogDate">June 27, 2026</div>
+          </div>
+
+          <div class="summary-details">
+            <div class="detail-block">
+              <span class="detail-label">Assessed Emotional State</span>
+              <p class="detail-value text-indigo" id="displayEmotionalState">Focusing but mildly anxious about mechanics concepts.</p>
+            </div>
+            
+            <!-- Burnout Gauge -->
+            <div class="burnout-gauge-wrapper">
+              <div class="gauge-container">
+                <svg class="gauge-svg" viewBox="0 0 100 100">
+                  <circle class="gauge-bg" cx="50" cy="50" r="40"></circle>
+                  <circle class="gauge-fill" id="burnoutGaugeFill" cx="50" cy="50" r="40" stroke-dasharray="251.2" stroke-dashoffset="251.2"></circle>
+                </svg>
+                <div class="gauge-text">
+                  <span class="gauge-percentage" id="burnoutRiskLevel">LOW</span>
+                  <span class="gauge-label">Burnout Risk</span>
+                </div>
+              </div>
+            </div>
+          </div>
+          <p class="burnout-explanation" id="displayBurnoutExplanation">Your sleep is healthy and study hours match targets, giving you an excellent safety margin.</p>
+        </div>
+
+        <!-- Secondary Grid of Analytics Cards -->
+        <div class="results-cards-grid">
+          
+          <!-- Card 1: Stress Triggers -->
+          <div class="glass card metrics-card card-triggers">
+            <div class="card-section-title">
+              <i data-lucide="alert-triangle" class="text-red"></i>
+              <h4>Stress Triggers</h4>
+            </div>
+            <ul class="trigger-list" id="displayStressTriggers">
+              <!-- Dynamically populated -->
+            </ul>
+          </div>
+
+          <!-- Card 2: Tomorrow's Study Recommendation -->
+          <div class="glass card metrics-card card-study-rec">
+            <div class="card-section-title">
+              <i data-lucide="calendar" class="text-orange"></i>
+              <h4>Study Strategy</h4>
+            </div>
+            <div class="study-rec-body">
+              <p class="study-rec-text" id="displayStudyRec">Revise organic chemistry mechanics in chunks of 50 minutes. Give your eyes a rest between mock test sessions.</p>
+              <div class="study-rec-hours">
+                <span class="hours-num" id="displayStudyRecHours">6</span>
+                <span class="hours-lbl">Recommended Hours</span>
+              </div>
+            </div>
+          </div>
+
+          <!-- Card 3: Coping Toolkit -->
+          <div class="glass card metrics-card card-coping flex-col-span-2">
+            <div class="card-section-title">
+              <i data-lucide="heart-handshake" class="text-teal"></i>
+              <h4>Coping Strategies</h4>
+            </div>
+            <ul class="coping-checklist" id="displayCopingStrategies">
+              <!-- Dynamically populated -->
+            </ul>
+          </div>
+
+          <!-- Card 4: Breathing Widget -->
+          <div class="glass card metrics-card card-breathing flex-col-span-2">
+            <div class="breathing-card-header">
+              <div class="card-section-title">
+                <i data-lucide="wind" class="text-sky"></i>
+                <h4 id="displayBreathingTitle">Box Breathing Calmer</h4>
+              </div>
+              <p class="breathing-subtitle" id="displayBreathingDesc">Relax your nervous system and slow down exam racing thoughts.</p>
+            </div>
+            
+            <div class="breathing-interactive-space">
+              <!-- Visual breathing bubble -->
+              <div class="breath-bubble-outer">
+                <div class="breath-bubble" id="breathBubble"></div>
+                <div class="breath-action-text" id="breathActionText">Ready</div>
+              </div>
+              
+              <div class="breath-controls-panel">
+                <div class="breath-state-info">
+                  <div class="time-metric">
+                    <span class="metric-val" id="breathTimer">00:00</span>
+                    <span class="metric-lbl">Duration</span>
+                  </div>
+                  <div class="time-metric">
+                    <span class="metric-val" id="breathStatus">Inactive</span>
+                    <span class="metric-lbl">Status</span>
+                  </div>
+                </div>
+                
+                <button type="button" class="btn btn-teal btn-block font-bold" id="startBreathingBtn">
+                  <span>Start Guided Breath</span>
+                </button>
+              </div>
+            </div>
+          </div>
+
+          <!-- Card 5: Quotes & Encouragement -->
+          <div class="glass card metrics-card card-encouragement flex-col-span-2">
+            <div class="encouragement-layout">
+              <div class="quote-mark">“</div>
+              <p class="quote-text" id="displayEncouragement">Success is not final, failure is not fatal: it is the courage to continue that counts. Keep putting in small, daily blocks. You are doing fantastic.</p>
+              <div class="quote-signature">MindMate AI Wellness Partner</div>
+            </div>
+          </div>
+
+        </div>
+
+      </div>
+    </section>
+
+  </main>
+
+  <!-- Section: Trends & History -->
+  <section class="trends-history-section">
+    <div class="section-divider"></div>
+    
+    <div class="trends-header">
+      <div class="trends-title-group">
+        <h2 class="trends-title">Wellness Analytics & History</h2>
+        <p class="trends-subtitle">Review your stress levels, study schedules, and wellness diagnostics over time.</p>
+      </div>
+      <button class="btn btn-secondary btn-icon" id="clearHistoryBtn" aria-label="Clear all wellness logs">
+        <i data-lucide="trash-2"></i>
+        <span>Clear Logs</span>
+      </button>
+    </div>
+
+    <!-- Charts Container -->
+    <div class="charts-grid">
+      <div class="glass card chart-card">
+        <div class="card-header">
+          <i data-lucide="line-chart" class="text-indigo"></i>
+          <h3 class="chart-title">Stress vs. Mood Trends</h3>
+        </div>
+        <div class="chart-canvas-wrapper">
+          <canvas id="stressMoodChart"></canvas>
+        </div>
+      </div>
+
+      <div class="glass card chart-card">
+        <div class="card-header">
+          <i data-lucide="bar-chart-2" class="text-teal"></i>
+          <h3 class="chart-title">Sleep vs. Study Time</h3>
+        </div>
+        <div class="chart-canvas-wrapper">
+          <canvas id="sleepStudyChart"></canvas>
+        </div>
+      </div>
+    </div>
+
+    <!-- Timeline History Feed -->
+    <div class="glass card history-card">
+      <div class="card-header">
+        <i data-lucide="history" class="text-orange"></i>
+        <h3 class="chart-title">Wellness Timeline Log</h3>
+      </div>
+      
+      <div class="history-timeline" id="historyTimeline">
+        <!-- Dynamically filled with log nodes -->
+        <p class="timeline-empty-text text-center">No logs generated yet. Submit your first wellness entry to begin tracking historical trends.</p>
+      </div>
+    </div>
+  </section>
+
+  <!-- Modal: API Settings -->
+  <div class="modal-overlay hidden" id="settingsModal" role="dialog" aria-modal="true" aria-labelledby="modalTitle">
+    <div class="glass modal-content">
+      <div class="modal-header">
+        <div class="modal-title-group">
+          <i data-lucide="settings" class="modal-title-icon text-indigo"></i>
+          <h2 id="modalTitle" class="modal-title">Gemini API Key Settings</h2>
+        </div>
+        <button class="modal-close" id="closeSettingsBtn" aria-label="Close Settings Modal">&times;</button>
+      </div>
+      
+      <div class="modal-body">
+        <p class="modal-desc">
+          MindMate AI uses Google Gemini models to assess open-ended student logs. To unlock high-accuracy generative reviews, please input your personal Gemini API Key below.
+        </p>
+        
+        <div class="modal-info-box">
+          <i data-lucide="shield-alert" class="text-orange"></i>
+          <p>
+            Your API Key is kept <strong>completely private</strong>. It is stored directly in your browser's local sandbox (`localStorage`) and never uploaded to any remote tracker or intermediary servers.
+          </p>
+        </div>
+
+        <form id="apiSettingsForm">
+          <div class="form-group">
+            <label for="geminiApiKey" class="form-label">Gemini API Key</label>
+            <div class="api-key-input-wrapper">
+              <input type="password" id="geminiApiKey" class="form-input" placeholder="AIzaSy..." autocomplete="off">
+              <button type="button" class="btn-toggle-visibility" id="toggleApiKeyVisibility" aria-label="Toggle password visibility">
+                <i data-lucide="eye" id="visibilityIcon"></i>
+              </button>
+            </div>
+            <div class="helper-links">
+              <a href="https://aistudio.google.com/" target="_blank" rel="noopener" class="helper-link-anchor">
+                <i data-lucide="external-link"></i> Get a free Gemini API Key from Google AI Studio
+              </a>
+            </div>
+          </div>
+
+          <div class="modal-actions">
+            <button type="button" class="btn btn-secondary" id="clearApiKeyBtn">Clear Key</button>
+            <button type="submit" class="btn btn-primary" id="saveApiKeyBtn">Save Settings</button>
+          </div>
+        </form>
+      </div>
+    </div>
+  </div>
+
+  <!-- Lucide Icons Libraries -->
+  <script src="https://unpkg.com/lucide@latest"></script>
+  <!-- ChartJS via CDN -->
+  <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+  <!-- Main Logic Script -->
+  <script src="script.js"></script>
+</body>
+</html>
